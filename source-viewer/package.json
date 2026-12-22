@@ -1,0 +1,13 @@
+{
+  "name": "mindmingle-source-viewer",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node generate.mjs"
+  },
+  "dependencies": {
+    "highlight.js": "^11.13.0",
+    "marked": "^18.0.0"
+  }
+}

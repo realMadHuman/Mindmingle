@@ -1,0 +1,6 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Publishes a read-only browser for this repository's source code.
+[build]
+  command = "npm ci --prefix source-viewer && npm run build --prefix source-viewer"
+  publish = "source-viewer/dist"
