@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { MOODS } = require('../constants/moods');
 
 const moodEntrySchema = new mongoose.Schema({
   userId: {
@@ -10,7 +11,7 @@ const moodEntrySchema = new mongoose.Schema({
     type: String,
     required: [true, 'Mood is required'],
     enum: {
-      values: ['Happy', 'Sad', 'Anxious', 'Calm', 'Angry', 'Neutral', 'Excited', 'Stressed'],
+      values: MOODS,
       message: '{VALUE} is not a valid mood'
     }
   },

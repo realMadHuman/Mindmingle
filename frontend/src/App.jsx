@@ -13,6 +13,7 @@ import MoodPage from './pages/MoodPage';
 import PeerSupportPage from './pages/PeerSupportPage';
 import GoalsPage from './pages/GoalsPage';
 import CommunityPage from './pages/CommunityPage';
+import MessagesPage from './pages/MessagesPage';
 import RemindersPage from './pages/RemindersPage';
 
 function App() {
@@ -32,6 +33,8 @@ function App() {
             <Route path="/mood" element={<MoodPage />} />
             <Route path="/goals" element={<GoalsPage />} />
             <Route path="/community" element={<CommunityPage />} />
+            <Route path="/messages" element={<MessagesPage />} />
+            <Route path="/messages/:conversationId" element={<MessagesPage />} />
             <Route path="/peer-support" element={<PeerSupportPage />} />
             <Route path="/reminders" element={<RemindersPage />} />
           </Route>

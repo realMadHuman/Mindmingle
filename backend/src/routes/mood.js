@@ -3,10 +3,9 @@ const { body } = require('express-validator');
 const moodController = require('../controllers/moodController');
 const auth = require('../middleware/auth');
 const validate = require('../middleware/validate');
+const { MOODS: validMoods } = require('../constants/moods');
 
 const router = express.Router();
-
-const validMoods = ['Happy', 'Sad', 'Anxious', 'Calm', 'Angry', 'Neutral', 'Excited', 'Stressed'];
 
 router.post(
   ['/mood-tracking', '/mood'],

@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Avatar, Box, Divider, List, ListItemButton, ListItemIcon, ListItemText, Typography } from '@mui/material';
+import { Avatar, Badge, Box, Divider, List, ListItemButton, ListItemIcon, ListItemText, Typography } from '@mui/material';
 import LogoutIcon from '@mui/icons-material/LogoutOutlined';
 import Brand from '../common/Brand';
 import { NAV_ITEMS } from '../../constants/navigation';
@@ -9,7 +9,7 @@ import { getInitials } from '../../utils/format';
 
 export const SIDEBAR_WIDTH = 248;
 
-const Sidebar = ({ onNavigate }) => {
+const Sidebar = ({ onNavigate, unreadMessages = 0 }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -41,7 +41,9 @@ const Sidebar = ({ onNavigate }) => {
             }}
           >
             <ListItemIcon sx={{ minWidth: 40, color: 'inherit' }}>
-              <Icon />
+              <Badge color="error" badgeContent={path === '/messages' ? unreadMessages : 0}>
+                <Icon />
+              </Badge>
             </ListItemIcon>
             <ListItemText primary={label} primaryTypographyProps={{ fontWeight: 'inherit' }} />
           </ListItemButton>

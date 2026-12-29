@@ -4,6 +4,8 @@
 
 ---
 
+> 📚 Docs: **[Complete project guide](docs/PROJECT_GUIDE.md)** (start here: features, architecture, API, data model, FAQ) · [Codebase guide](docs/CODEBASE_GUIDE.md) (what every file does) · [How to change anything](docs/HOW_TO_CHANGE_ANYTHING.md) (recipes, keep-in-sync table, troubleshooting)
+
 ## 🌟 Features
 
 | Feature | Status |
@@ -15,7 +17,8 @@
 | Anonymous Peer Support | ✅ Complete |
 | Wellness Reminders | ✅ Complete |
 | Goals, progress & achievements | ✅ Complete |
-| Anonymous community feed (post, filter, search, like) | ✅ Complete |
+| Anonymous community feed (post with mood, filter, search, like) | ✅ Complete |
+| Find people by mood + anonymous 1:1 chat (real-time over Socket.IO) | ✅ Complete |
 | Mobile Responsive (all pages) | ✅ Complete |
 | Protected Routes | ✅ Complete |
 | Backend API Tests (Jest/Supertest) | ✅ Complete |
@@ -278,6 +281,14 @@ npm test
 | GET | `/community/posts?category=&q=` | JWT | List anonymous posts (newest first, max 50) → 200 |
 | POST | `/community/posts` | JWT | Share post `{body, category}` → 201 |
 | POST | `/community/posts/:id/like` | JWT | Toggle like → 200 |
+| GET | `/community/people?mood=` | JWT | Aliases of recent posters with that mood → 200 |
+| POST | `/chats` | JWT | Start/reopen 1:1 chat with a post's author `{postId}` → 200 |
+| GET | `/chats` | JWT | My conversations (alias, last message, unread) → 200 |
+| GET | `/chats/unread-count` | JWT | Total unread messages → 200 |
+| GET | `/chats/:id/messages` | JWT | Thread (marks partner's messages read) → 200 |
+| POST | `/chats/:id/messages` | JWT | Send message `{body}` → 201 (REST fallback; the app sends over the socket) |
+| WS | `message:send` → ack | JWT (handshake `auth.token`) | Send message in real time |
+| WS | `message:new`, `chat:read` | | Server events pushed to the user's private room |
 | POST | `/reminders` | JWT | Create reminder → 201 |
 | GET | `/reminders` | JWT | List user's reminders → 200 |
 | GET | `/mobile-accessibility` | Public | Mobile support status → 200 |

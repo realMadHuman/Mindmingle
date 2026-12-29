@@ -11,6 +11,7 @@ const reminderRoutes = require('./routes/reminders');
 const mobileRoutes = require('./routes/mobile');
 const goalRoutes = require('./routes/goals');
 const communityRoutes = require('./routes/community');
+const chatRoutes = require('./routes/chats');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
@@ -58,6 +59,7 @@ apiRouter.use('/', reminderRoutes);
 apiRouter.use('/', mobileRoutes);
 apiRouter.use('/', goalRoutes);
 apiRouter.use('/', communityRoutes);
+apiRouter.use('/', chatRoutes);
 
 // Mount router under /api/v1 (Contract) and root / for convenience
 app.use('/api/v1', apiRouter);

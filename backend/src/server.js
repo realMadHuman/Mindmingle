@@ -1,4 +1,6 @@
+const http = require('http');
 const app = require('./app');
+const { initSocket } = require('./realtime/socket');
 const { connectDB } = require('./config/db');
 const env = require('./config/env');
 
@@ -7,7 +9,9 @@ const startServer = async () => {
     await connectDB();
     console.log('Connected to MongoDB successfully.');
 
-    const server = app.listen(env.PORT, () => {
+    const server = http.createServer(app);
+    initSocket(server);
+    server.listen(env.PORT, () => {
       console.log(`Server running in ${env.NODE_ENV} mode on port ${env.PORT}`);
     });
 

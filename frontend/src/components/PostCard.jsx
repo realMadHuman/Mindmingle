@@ -1,10 +1,14 @@
 import React from 'react';
-import { Avatar, Box, Chip, IconButton, Paper, Typography } from '@mui/material';
+import { Avatar, Box, Button, Chip, IconButton, Paper, Typography } from '@mui/material';
+import ChatIcon from '@mui/icons-material/ChatBubbleOutline';
+import { MOODS } from '../constants/moods';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import { formatDateTime } from '../utils/format';
 
-const PostCard = ({ post, onLike }) => (
+const PostCard = ({ post, onLike, onChat, chatDisabled }) => {
+  const mood = MOODS.find((m) => m.label === post.mood);
+  return (
   <Paper elevation={1} sx={{ p: 2.5 }}>
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
       <Avatar sx={{ bgcolor: 'secondary.light', color: 'secondary.dark', width: 36, height: 36, fontSize: 14, fontWeight: 700 }}>
@@ -19,6 +23,7 @@ const PostCard = ({ post, onLike }) => (
           {formatDateTime(post.createdAt)}
         </Typography>
       </Box>
+      {mood && <Chip label={`${mood.emoji} ${mood.label}`} size="small" sx={{ backgroundColor: mood.bg, border: `1px solid ${mood.border}` }} />}
       <Chip label={post.category} size="small" sx={{ backgroundColor: '#E6EFE2' }} />
     </Box>
     <Typography variant="body1" sx={{ lineHeight: 1.6, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
@@ -37,8 +42,14 @@ const PostCard = ({ post, onLike }) => (
       <Typography variant="body2" color="text.secondary">
         {post.likeCount}
       </Typography>
+      {!post.mine && (
+        <Button size="small" startIcon={<ChatIcon />} onClick={() => onChat(post.id)} disabled={chatDisabled} sx={{ ml: 'auto' }} aria-label={`chat with ${post.alias}`}>
+          Chat
+        </Button>
+      )}
     </Box>
   </Paper>
-);
+  );
+};
 
 export default PostCard;

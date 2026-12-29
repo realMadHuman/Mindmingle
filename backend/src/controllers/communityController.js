@@ -1,5 +1,7 @@
+const mongoose = require('mongoose');
 const Post = require('../models/Post');
 const { aliasForUser } = require('../utils/alias');
+const { MOODS } = require('../constants/moods');
 
 const MAX_POSTS = 50;
 
@@ -8,6 +10,7 @@ const format = (post, userId) => ({
   alias: post.alias,
   body: post.body,
   category: post.category,
+  mood: post.mood || null,
   likeCount: post.likes.length,
   liked: post.likes.some((id) => id.toString() === String(userId)),
   mine: post.userId.toString() === String(userId),
@@ -18,9 +21,10 @@ const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const getPosts = async (req, res, next) => {
   try {
-    const { category, q } = req.query;
+    const { category, q, mood } = req.query;
     const filter = {};
     if (category && Post.CATEGORIES.includes(category)) filter.category = category;
+    if (mood && MOODS.includes(mood)) filter.mood = mood;
     if (q && typeof q === 'string' && q.trim()) filter.body = { $regex: escapeRegex(q.trim().slice(0, 100)), $options: 'i' };
 
     const posts = await Post.find(filter).sort({ createdAt: -1 }).limit(MAX_POSTS);
@@ -36,7 +40,8 @@ const createPost = async (req, res, next) => {
       userId: req.userId,
       alias: aliasForUser(req.userId),
       body: req.body.body,
-      category: req.body.category || 'General'
+      category: req.body.category || 'General',
+      mood: req.body.mood
     });
     return res.status(201).json({ message: 'Post shared successfully', post: format(post, req.userId) });
   } catch (error) {
@@ -58,4 +63,36 @@ const toggleLike = async (req, res, next) => {
   }
 };
 
-module.exports = { getPosts, createPost, toggleLike };
+const MAX_PEOPLE = 20;
+
+// People (by alias only) who recently posted with the given mood, excluding the caller.
+const getPeople = async (req, res, next) => {
+  try {
+    const { mood } = req.query;
+    if (!MOODS.includes(mood)) {
+      return res.status(400).json({ error: 'Validation failed', details: [`Mood must be one of: ${MOODS.join(', ')}`] });
+    }
+
+    const rows = await Post.aggregate([
+      { $match: { mood, userId: { $ne: new mongoose.Types.ObjectId(req.userId) } } },
+      { $sort: { createdAt: -1 } },
+      { $group: { _id: '$userId', postCount: { $sum: 1 }, latestPostId: { $first: '$_id' }, latestPostAt: { $first: '$createdAt' } } },
+      { $sort: { latestPostAt: -1 } },
+      { $limit: MAX_PEOPLE }
+    ]);
+
+    return res.status(200).json({
+      people: rows.map((r) => ({
+        alias: aliasForUser(r._id),
+        mood,
+        postCount: r.postCount,
+        latestPostId: r.latestPostId.toString(),
+        latestPostAt: r.latestPostAt.toISOString()
+      }))
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { getPosts, createPost, toggleLike, getPeople };
